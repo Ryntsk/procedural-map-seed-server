@@ -14,7 +14,7 @@
 
 ## Стек
 
-- PHP 8.3+, Laravel 13
+- PHP 8.4+, Laravel 13
 - SQLite по умолчанию; подключение MySQL или PostgreSQL задаётся в `.env`
 - HTML5, CSS3 (без сборщиков и CSS-фреймворков)
 - Архитектура: MVC с выделенным слоем сервисов (`app/Services/MapGen`, `app/Services/MapStats`)
@@ -42,7 +42,7 @@
 
 ## Установка и запуск
 
-Требования: PHP 8.3 или новее с расширением `pdo_sqlite`, Composer.
+Требования: PHP 8.4 или новее с расширением `pdo_sqlite`, Composer.
 
 ```bash
 composer install
