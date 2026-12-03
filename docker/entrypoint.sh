@@ -1,5 +1,4 @@
 #!/bin/sh
-
 set -e
 cd /var/www/html
 
@@ -14,7 +13,6 @@ fi
 mkdir -p /var/www/data
 touch /var/www/data/database.sqlite
 chown -R www-data:www-data /var/www/data storage bootstrap/cache
-
 php artisan migrate --force
 
 exec "$@"
