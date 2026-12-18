@@ -6,9 +6,16 @@
     <h1>Генератор карт по сиду</h1>
     <p class="lead">Одно и то же число всегда даёт одну и ту же карту.</p>
 
-    @error('seed')
-        <p class="error">{{ $message }}</p>
-    @enderror
+    @if ($errors->any())
+        <div class="error" role="alert">
+            <p>Исправьте параметры:</p>
+            <ul>
+                @foreach ($errors->all() as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <form class="seed-form" method="GET" action="{{ route('maps.search') }}">
         <label>Сид

@@ -15,9 +15,6 @@ class MapApiController extends Controller
     {
         $map = $request->validatedMap();
 
-        // Статистика пишется до генерации. Если позже добавят кэш, ставьте его после этой строки.
-        $stats->record($map['seed'], $map['x'], $map['y'], $map['width'], $map['height']);
-
         $grid = (new MapGenerator($map['seed']))->grid(
             $map['x'],
             $map['y'],
@@ -25,7 +22,7 @@ class MapApiController extends Controller
             $map['height'],
         );
 
-        return response()->json([
+        $payload = [
             'seed' => $map['seed'],
             'x' => $map['x'],
             'y' => $map['y'],
@@ -35,6 +32,11 @@ class MapApiController extends Controller
                 fn (array $row) => array_map(fn (TileType $tile) => $tile->value, $row),
                 $grid,
             ),
-        ]);
+        ];
+
+        // Обращение считается только после успешной подготовки ответа.
+        $stats->record($map['seed'], $map['x'], $map['y'], $map['width'], $map['height']);
+
+        return response()->json($payload);
     }
 }

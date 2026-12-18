@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Str;
 
+// Pdo\Mysql есть с PHP 8.4. На более ранних версиях используем PDO::MYSQL_ATTR_SSL_CA.
+$sslCaAttribute = class_exists(\Pdo\Mysql::class)
+    ? \Pdo\Mysql::ATTR_SSL_CA
+    : \PDO::MYSQL_ATTR_SSL_CA;
+
 return [
 
     'default' => env('DB_CONNECTION', 'sqlite'),
@@ -37,7 +42,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                \PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $sslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -57,7 +62,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                \PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $sslCaAttribute => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

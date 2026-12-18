@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MapParamsRequest;
 use App\Services\MapGen\MapGenerator;
 use App\Services\MapStats\MapStatsRecorder;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 
 class MapController extends Controller
 {
-    public function index(): View
+    public function index(): \Illuminate\Contracts\View\View
     {
         return view('maps.index');
     }
@@ -22,12 +22,9 @@ class MapController extends Controller
         return redirect()->route('maps.show', $request->validatedMap());
     }
 
-    public function show(MapParamsRequest $request, MapStatsRecorder $stats): View
+    public function show(MapParamsRequest $request, MapStatsRecorder $stats): Response
     {
         $map = $request->validatedMap();
-
-        // Считаем каждое обращение к карте, включая повторные.
-        $stats->record($map['seed'], $map['x'], $map['y'], $map['width'], $map['height']);
 
         $grid = (new MapGenerator($map['seed']))->grid(
             $map['x'],
@@ -36,6 +33,12 @@ class MapController extends Controller
             $map['height'],
         );
 
-        return view('maps.show', ['map' => $map, 'grid' => $grid]);
+        // Страница отрисовывается полностью до записи статистики:
+        // обращение считается только при успешной выдаче карты.
+        $html = view('maps.show', ['map' => $map, 'grid' => $grid])->render();
+
+        $stats->record($map['seed'], $map['x'], $map['y'], $map['width'], $map['height']);
+
+        return response($html);
     }
 }

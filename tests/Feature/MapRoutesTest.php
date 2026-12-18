@@ -120,4 +120,28 @@ final class MapRoutesTest extends TestCase
 
         $this->assertDatabaseCount('map_requests', 0);
     }
+
+        public function test_api_rejects_area_that_overflows_int(): void
+    {
+        $max = PHP_INT_MAX;
+
+        $this->getJson("/api/maps/42?x={$max}&width=2")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('x');
+
+        $this->getJson("/api/maps/42?y={$max}&height=2")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('y');
+
+        $this->getJson('/api/maps/42?x=' . ($max - 1) . '&width=2')
+            ->assertOk();
+    }
+
+    public function test_index_lists_errors_for_every_invalid_field(): void
+    {
+        $this->from('/maps')
+            ->followingRedirects()
+            ->get('/maps/search?seed=42&width=500')
+            ->assertSee('Ширина: от 1 до 100 клеток', false);
+    }
 }
